@@ -16,7 +16,7 @@ from backend.exceptions.synthesis_exceptions import (
     SynthesisTimeoutError,
     SynthesisValidationError,
 )
-from backend.prompts.research_prompt import (
+from backend.prompts.synthesis_prompts import (
     REPORT_SYSTEM_PROMPT,
     STRUCTURED_OUTPUT_INSTRUCTIONS,
     build_report_prompt,
