@@ -26,6 +26,9 @@ class MarketService:
     def __init__(self):
         self.cache: dict[str, Any] = {}
         self.cache_ttl = settings.yfinance_cache_ttl
+        self._max_retries = 3
+        self._retry_delay_seconds = 1.0
+        self._fetch_timeout_seconds = 30.0
 
     async def get_market_data(
         self,
@@ -66,7 +69,7 @@ class MarketService:
         period: str,
         interval: str,
     ) -> MarketData:
-        """Fetch all data for a single ticker."""
+        """Fetch all data for a single ticker with retry and timeout handling."""
         cache_key = f"{ticker}:{period}:{interval}"
 
         # Check cache
@@ -75,6 +78,54 @@ class MarketService:
             if (datetime.utcnow() - cached["timestamp"]).seconds < self.cache_ttl:
                 logger.debug("Cache hit", ticker=ticker)
                 return cached["data"]
+
+        last_exception = None
+        for attempt in range(self._max_retries):
+            try:
+                return await asyncio.wait_for(
+                    self._fetch_ticker_data_once(ticker, period, interval),
+                    timeout=self._fetch_timeout_seconds,
+                )
+            except TimeoutError:
+                last_exception = TimeoutError(
+                    f"Fetch timed out after {self._fetch_timeout_seconds}s for {ticker}"
+                )
+                logger.warning(
+                    "Fetch attempt timed out",
+                    ticker=ticker,
+                    attempt=attempt + 1,
+                    max_retries=self._max_retries,
+                    timeout=self._fetch_timeout_seconds,
+                )
+            except Exception as exc:
+                last_exception = exc
+                logger.warning(
+                    "Fetch attempt failed",
+                    ticker=ticker,
+                    attempt=attempt + 1,
+                    max_retries=self._max_retries,
+                    error=str(exc),
+                )
+
+            if attempt < self._max_retries - 1:
+                await asyncio.sleep(self._retry_delay_seconds * (attempt + 1))
+
+        logger.error(
+            "All fetch attempts failed",
+            ticker=ticker,
+            max_retries=self._max_retries,
+            error=str(last_exception),
+        )
+        raise last_exception
+
+    async def _fetch_ticker_data_once(
+        self,
+        ticker: str,
+        period: str,
+        interval: str,
+    ) -> MarketData:
+        """Fetch all data for a single ticker (single attempt, no retry)."""
+        cache_key = f"{ticker}:{period}:{interval}"
 
         # Fetch from yfinance (run in executor to avoid blocking)
         loop = asyncio.get_event_loop()

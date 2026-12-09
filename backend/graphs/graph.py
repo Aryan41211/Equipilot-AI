@@ -3,6 +3,7 @@ from __future__ import annotations
 import uuid
 from typing import Literal
 
+from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, StateGraph
 
 from backend.graphs.nodes import (
@@ -55,7 +56,7 @@ def route_after_sentiment(state: GraphState) -> Literal["merge_results", "__end_
     return "merge_results"
 
 
-def create_first_graph():
+def create_first_graph(checkpointer=None):
     """
     Create the dynamically routed LangGraph workflow.
 
@@ -70,6 +71,12 @@ def create_first_graph():
     grounded research report with citations and risk factors. If the LLM
     provider is unavailable, it falls back to a placeholder report and the
     workflow continues without failure.
+
+    Args:
+        checkpointer: Optional LangGraph checkpointer for state persistence
+            and resume/replay. Defaults to MemorySaver for production
+            reproducibility. Pass checkpointer=False to disable (e.g. in
+            tests that use non-serializable mock objects).
     """
     workflow = StateGraph(GraphState)
 
@@ -99,7 +106,9 @@ def create_first_graph():
     workflow.add_edge("research", "merge_results")
     workflow.add_edge("merge_results", END)
 
-    return workflow.compile(checkpointer=False)
+    return workflow.compile(
+        checkpointer=checkpointer if checkpointer is not None else MemorySaver()
+    )
 
 
 def create_initial_state(user_query: str) -> GraphState:

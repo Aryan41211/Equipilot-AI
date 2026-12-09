@@ -2,11 +2,8 @@
 # Tests for health endpoints, middleware, exception handlers, and production features
 
 import os
-import sys
 
 import pytest
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from backend.app import APP_VERSION, create_app
 from backend.exceptions.handlers import (

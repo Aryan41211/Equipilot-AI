@@ -1,14 +1,10 @@
 # EquiPilot AI - End-to-End Integration Tests
 # Comprehensive workflow testing from user query to final research report
 
-import os
-import sys
 import time
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from backend.graphs.graph import create_first_graph, create_initial_state
 
@@ -21,7 +17,7 @@ class TestFullResearchWorkflow:
         """Full research workflow with Apple ticker.
         Verify: Entity Resolution, Routing, Market Data, News, Sentiment, Research Report
         """
-        graph = create_first_graph()
+        graph = create_first_graph(checkpointer=False)
         state = create_initial_state("Analyze Apple")
 
         mock_market = AsyncMock(
@@ -100,7 +96,7 @@ class TestFundamentalsWorkflow:
     @pytest.mark.asyncio
     async def test_fundamentals_query_routes_correctly(self):
         """Fundamentals query should only execute market_data_tool and research."""
-        graph = create_first_graph()
+        graph = create_first_graph(checkpointer=False)
         state = create_initial_state("Show fundamentals of AAPL")
 
         mock_market = AsyncMock(
@@ -144,7 +140,7 @@ class TestNewsQueryWorkflow:
     @pytest.mark.asyncio
     async def test_news_query_routes_correctly(self):
         """News query should execute news_tool, sentiment_tool and research, skip market_data_tool."""
-        graph = create_first_graph()
+        graph = create_first_graph(checkpointer=False)
         state = create_initial_state("Latest news about AAPL")
 
         mock_market = AsyncMock(return_value={"ticker": "AAPL", "price": 195})
@@ -195,7 +191,7 @@ class TestUnknownCompany:
     @pytest.mark.asyncio
     async def test_unknown_company_fails_gracefully(self):
         """Query without recognizable ticker should fail gracefully."""
-        graph = create_first_graph()
+        graph = create_first_graph(checkpointer=False)
         state = create_initial_state("What is happening with no ticker here")
 
         with (
@@ -222,7 +218,7 @@ class TestBackendFailure:
     @pytest.mark.asyncio
     async def test_backend_market_data_failure_handles_gracefully(self):
         """Backend market data failure should be handled gracefully."""
-        graph = create_first_graph()
+        graph = create_first_graph(checkpointer=False)
         state = create_initial_state("Analyze AAPL")
 
         mock_market = AsyncMock(
@@ -304,7 +300,7 @@ class TestPerformance:
     @pytest.mark.asyncio
     async def test_execution_time_tracked(self):
         """Execution time should be tracked in metadata."""
-        graph = create_first_graph()
+        graph = create_first_graph(checkpointer=False)
         state = create_initial_state("Analyze AAPL")
 
         mock_market = AsyncMock(return_value={"ticker": "AAPL", "price": 195})
@@ -367,7 +363,7 @@ class TestPerformance:
     @pytest.mark.asyncio
     async def test_performance_benchmark(self):
         """Benchmark: Workflow completes within acceptable time."""
-        graph = create_first_graph()
+        graph = create_first_graph(checkpointer=False)
         state = create_initial_state("Full analysis of MSFT")
 
         mock_market = AsyncMock(return_value={"ticker": "MSFT", "price": 400})
@@ -417,7 +413,7 @@ class TestRegression:
     @pytest.mark.asyncio
     async def test_router_fails_empty_query(self):
         """Regression: empty query should fail."""
-        graph = create_first_graph()
+        graph = create_first_graph(checkpointer=False)
         state = create_initial_state("")
 
         with (
@@ -436,7 +432,7 @@ class TestRegression:
     @pytest.mark.asyncio
     async def test_partial_failure_market_succeeds_news_fails(self):
         """Regression: market succeeds, news fails should still work."""
-        graph = create_first_graph()
+        graph = create_first_graph(checkpointer=False)
         state = create_initial_state("Analyze AAPL")
 
         mock_market = AsyncMock(return_value={"ticker": "AAPL", "price": 195})
@@ -479,7 +475,7 @@ class TestRegression:
     @pytest.mark.asyncio
     async def test_full_research_all_tools_selected(self):
         """Regression: Full research query selects all tools."""
-        graph = create_first_graph()
+        graph = create_first_graph(checkpointer=False)
         state = create_initial_state("Analyze NVDA")
 
         mock_market = AsyncMock(return_value={"ticker": "NVDA", "price": 900})
@@ -556,7 +552,7 @@ class TestSentimentQueryWorkflow:
     @pytest.mark.asyncio
     async def test_sentiment_query_routes_to_news_and_sentiment(self):
         """Sentiment query should execute news_tool, sentiment_tool and research, skip market_data_tool."""
-        graph = create_first_graph()
+        graph = create_first_graph(checkpointer=False)
         state = create_initial_state("What's the market sentiment of TSLA?")
 
         mock_market = AsyncMock(return_value={"ticker": "TSLA", "price": 250})
@@ -603,7 +599,7 @@ class TestMarketOverviewWorkflow:
     @pytest.mark.asyncio
     async def test_market_overview_with_ticker_routes_correctly(self):
         """Market overview query with ticker should only execute news_tool."""
-        graph = create_first_graph()
+        graph = create_first_graph(checkpointer=False)
         state = create_initial_state("Market overview for NVDA")
 
         mock_market = AsyncMock(return_value={"ticker": "NVDA", "price": 900})

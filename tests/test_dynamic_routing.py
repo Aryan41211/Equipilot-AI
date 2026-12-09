@@ -1,12 +1,8 @@
 from __future__ import annotations
 
-import os
-import sys
 from unittest.mock import AsyncMock, patch
 
 import pytest
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from backend.graphs.graph import create_first_graph, create_initial_state
 from backend.graphs.nodes import _classify_intent, _select_tools
@@ -36,7 +32,7 @@ def _make_successful_mocks():
 
 @pytest.mark.asyncio
 async def test_fundamentals_query_routes_to_market_data_only():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state("Fundamental analysis of TCS")
 
     mocks = _make_successful_mocks()
@@ -66,7 +62,7 @@ async def test_fundamentals_query_routes_to_market_data_only():
 
 @pytest.mark.asyncio
 async def test_news_query_routes_to_news_and_sentiment():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state("Latest news about AAPL")
 
     mocks = _make_successful_mocks()
@@ -94,7 +90,7 @@ async def test_news_query_routes_to_news_and_sentiment():
 
 @pytest.mark.asyncio
 async def test_full_research_query_routes_to_all_tools():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state("Full analysis of MSFT")
 
     mocks = _make_successful_mocks()
@@ -123,7 +119,7 @@ async def test_full_research_query_routes_to_all_tools():
 
 @pytest.mark.asyncio
 async def test_empty_query_fails():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state("")
 
     with (
@@ -144,7 +140,7 @@ async def test_empty_query_fails():
 
 @pytest.mark.asyncio
 async def test_invalid_query_no_ticker_fails():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state("What is happening? No explicit ticker here")
 
     with (
@@ -196,7 +192,7 @@ def test_routing_correctness_full_research():
 
 @pytest.mark.asyncio
 async def test_sentiment_tool_skipped_when_news_has_no_articles():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state("News about AAPL")
 
     mocks = _make_successful_mocks()
@@ -223,7 +219,7 @@ async def test_sentiment_tool_skipped_when_news_has_no_articles():
 
 @pytest.mark.asyncio
 async def test_sentiment_query_routes_to_news_and_sentiment():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state("Market sentiment of AMZN")
 
     mocks = _make_successful_mocks()
@@ -252,7 +248,7 @@ async def test_sentiment_query_routes_to_news_and_sentiment():
 
 @pytest.mark.asyncio
 async def test_market_overview_routes_to_news_only():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state("Market overview")
 
     mocks = _make_successful_mocks()
@@ -270,7 +266,7 @@ async def test_market_overview_routes_to_news_only():
 
 @pytest.mark.asyncio
 async def test_market_overview_with_ticker_routes_to_news_only():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state("How is the market today for AAPL")
 
     mocks = _make_successful_mocks()
@@ -313,7 +309,7 @@ def test_routing_correctness_market_overview():
 
 @pytest.mark.asyncio
 async def test_missing_ticker_on_fundamentals_fails():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state("Show fundamentals")
 
     with (
@@ -334,7 +330,7 @@ async def test_missing_ticker_on_fundamentals_fails():
 
 @pytest.mark.asyncio
 async def test_unknown_intent_defaults_to_full_research():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state("Tell me about GOOGL")
 
     mocks = _make_successful_mocks()
@@ -379,7 +375,7 @@ def test_intent_classification_market_overview():
 
 @pytest.mark.asyncio
 async def test_conditional_edge_fundamentals_skips_news_and_sentiment():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state("Fundamentals of AAPL")
 
     mocks = _make_successful_mocks()
@@ -402,7 +398,7 @@ async def test_conditional_edge_fundamentals_skips_news_and_sentiment():
 
 @pytest.mark.asyncio
 async def test_conditional_edge_news_skips_market_data():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state("News about TSLA")
 
     mocks = _make_successful_mocks()
@@ -423,7 +419,7 @@ async def test_conditional_edge_news_skips_market_data():
 
 @pytest.mark.asyncio
 async def test_tool_skipping_validation_sentiment():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state("What's the sentiment for NVDA")
 
     mocks = _make_successful_mocks()
@@ -446,7 +442,7 @@ async def test_tool_skipping_validation_sentiment():
 
 @pytest.mark.asyncio
 async def test_tool_skipping_validation_market_overview():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state("Market overview for AAPL")
 
     mocks = _make_successful_mocks()
@@ -469,7 +465,7 @@ async def test_tool_skipping_validation_market_overview():
 
 @pytest.mark.asyncio
 async def test_tool_skipping_validation_full_research():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state("Analyze NVDA")
 
     mocks = _make_successful_mocks()

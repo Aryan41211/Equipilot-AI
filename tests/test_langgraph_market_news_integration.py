@@ -1,10 +1,6 @@
-import os
-import sys
 from unittest.mock import AsyncMock, patch
 
 import pytest
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from backend.graphs.graph import create_first_graph, create_initial_state
 
@@ -15,7 +11,7 @@ def _base_query_with_ticker(ticker: str = "TCS") -> str:
 
 @pytest.mark.asyncio
 async def test_market_and_news_success():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state(_base_query_with_ticker("TCS"))
 
     with (
@@ -68,7 +64,7 @@ async def test_market_and_news_success():
 
 @pytest.mark.asyncio
 async def test_market_success_news_fails():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state(_base_query_with_ticker("TCS"))
 
     with (
@@ -107,7 +103,7 @@ async def test_market_success_news_fails():
 
 @pytest.mark.asyncio
 async def test_market_fails_news_success():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state(_base_query_with_ticker("TCS"))
 
     with (
@@ -154,7 +150,7 @@ async def test_market_fails_news_success():
 
 @pytest.mark.asyncio
 async def test_both_fail():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state(_base_query_with_ticker("TCS"))
 
     with (
@@ -194,7 +190,7 @@ async def test_both_fail():
 
 @pytest.mark.asyncio
 async def test_router_fails_to_extract_ticker():
-    graph = create_first_graph()
+    graph = create_first_graph(checkpointer=False)
     state = create_initial_state("What is happening? No explicit ticker here")
 
     with (
