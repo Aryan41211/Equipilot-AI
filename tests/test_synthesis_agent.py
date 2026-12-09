@@ -15,8 +15,7 @@ from backend.exceptions.synthesis_exceptions import (
 )
 from backend.schemas.market_data import MarketData
 from backend.schemas.news import NewsArticle
-from backend.schemas.report import ResearchReport
-from backend.schemas.research_report import SynthesizedReport
+from backend.schemas.report import ResearchReport, SynthesizedReport
 from backend.schemas.sentiment import SentimentAnalysis, SentimentScore
 
 

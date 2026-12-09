@@ -1,15 +1,19 @@
 # EquiPilot AI - Backend Schemas Package
 # Pydantic models for request/response validation
 
-from backend.schemas.market_data import FundamentalsData, MarketData, PriceData
+from backend.schemas.market_data import (
+    FundamentalsData,
+    MarketData,
+    MarketDataToolResponse,
+    PriceData,
+)
 from backend.schemas.news import NewsArticle, NewsResponse
-from backend.schemas.report import Citation, ReportSection, ResearchReport
+from backend.schemas.report import Citation, ReportSection, ResearchReport, SynthesizedReport
 from backend.schemas.research import (
     ResearchRequest,
     ResearchResponse,
     ResearchStatus,
 )
-from backend.schemas.research_report import SynthesizedReport
 from backend.schemas.sentiment import SentimentAnalysis, SentimentScore
 
 __all__ = [
@@ -21,6 +25,7 @@ __all__ = [
     "MarketData",
     "PriceData",
     "FundamentalsData",
+    "MarketDataToolResponse",
     # News
     "NewsArticle",
     "NewsResponse",

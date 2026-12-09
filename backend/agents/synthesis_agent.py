@@ -23,8 +23,7 @@ from backend.prompts.research_prompt import (
 )
 from backend.schemas.market_data import MarketData
 from backend.schemas.news import NewsArticle
-from backend.schemas.report import Citation, ReportSection, ResearchReport
-from backend.schemas.research_report import SynthesizedReport
+from backend.schemas.report import Citation, ReportSection, ResearchReport, SynthesizedReport
 from backend.schemas.sentiment import SentimentAnalysis
 from backend.services.llm_service import get_llm_service
 from backend.utils.logger import get_logger

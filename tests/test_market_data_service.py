@@ -27,9 +27,9 @@ class TestMarketDataService:
             pytest.fail(f"Service module import failed: {e}")
 
     def test_schema_direct_instantiation(self):
-        from backend.schemas.market_data_schema import MarketDataResponse
+        from backend.schemas.market_data import MarketDataToolResponse
 
-        data = MarketDataResponse(
+        data = MarketDataToolResponse(
             ticker="RELIANCE.NS",
             company_name="Reliance Industries Limited",
             current_price=2500.0,
@@ -48,9 +48,9 @@ class TestMarketDataService:
         assert data.current_price == 2500.0
 
     def test_schema_handles_none_values(self):
-        from backend.schemas.market_data_schema import MarketDataResponse
+        from backend.schemas.market_data import MarketDataToolResponse
 
-        data = MarketDataResponse(ticker="TEST.NS")
+        data = MarketDataToolResponse(ticker="TEST.NS")
 
         assert data.ticker == "TEST.NS"
         assert data.company_name is None
@@ -58,34 +58,34 @@ class TestMarketDataService:
         assert data.previous_close is None
 
     def test_schema_ticker_normalization(self):
-        from backend.schemas.market_data_schema import MarketDataResponse
+        from backend.schemas.market_data import MarketDataToolResponse
 
-        data = MarketDataResponse(ticker="  infy.ns  ")
+        data = MarketDataToolResponse(ticker="  infy.ns  ")
         assert data.ticker == "INFY.NS"
 
     def test_schema_ticker_validation(self):
-        from backend.schemas.market_data_schema import MarketDataResponse
+        from backend.schemas.market_data import MarketDataToolResponse
 
         with pytest.raises(ValueError):
-            MarketDataResponse(ticker="")
+            MarketDataToolResponse(ticker="")
 
     def test_schema_negative_price_rejected(self):
-        from backend.schemas.market_data_schema import MarketDataResponse
+        from backend.schemas.market_data import MarketDataToolResponse
 
         with pytest.raises(ValueError):
-            MarketDataResponse(ticker="TEST.NS", current_price=-100.0)
+            MarketDataToolResponse(ticker="TEST.NS", current_price=-100.0)
 
     def test_schema_negative_market_cap_rejected(self):
-        from backend.schemas.market_data_schema import MarketDataResponse
+        from backend.schemas.market_data import MarketDataToolResponse
 
         with pytest.raises(ValueError):
-            MarketDataResponse(ticker="TEST.NS", market_cap=-1000000)
+            MarketDataToolResponse(ticker="TEST.NS", market_cap=-1000000)
 
     def test_schema_negative_pe_ratio_rejected(self):
-        from backend.schemas.market_data_schema import MarketDataResponse
+        from backend.schemas.market_data import MarketDataToolResponse
 
         with pytest.raises(ValueError):
-            MarketDataResponse(ticker="TEST.NS", pe_ratio=-5.0)
+            MarketDataToolResponse(ticker="TEST.NS", pe_ratio=-5.0)
 
 
 class TestMarketDataServiceExceptions:
@@ -157,14 +157,14 @@ class TestMarketDataServiceLogic:
 
     @pytest.mark.asyncio
     async def test_ticker_normalization(self):
-        from backend.schemas.market_data_schema import MarketDataResponse
+        from backend.schemas.market_data import MarketDataToolResponse
         from backend.services.market_data_service import MarketDataService
 
         service = MarketDataService()
 
         # Mock the internal fetch to return a valid response
         with patch.object(service, "_fetch_yfinance_data") as mock_fetch:
-            mock_fetch.return_value = MarketDataResponse(
+            mock_fetch.return_value = MarketDataToolResponse(
                 ticker="INFY.NS",
                 company_name="Infosys Limited",
                 current_price=1500.0,
@@ -176,13 +176,13 @@ class TestMarketDataServiceLogic:
 
     @pytest.mark.asyncio
     async def test_cache_hit_returns_cached_data(self):
-        from backend.schemas.market_data_schema import MarketDataResponse
+        from backend.schemas.market_data import MarketDataToolResponse
         from backend.services.market_data_service import MarketDataService
 
         service = MarketDataService()
 
         # Pre-populate cache
-        cached_response = MarketDataResponse(
+        cached_response = MarketDataToolResponse(
             ticker="TCS.NS",
             company_name="Tata Consultancy Services",
             current_price=3500.0,
@@ -195,14 +195,14 @@ class TestMarketDataServiceLogic:
 
     @pytest.mark.asyncio
     async def test_cache_expiry_triggers_refetch(self):
-        from backend.schemas.market_data_schema import MarketDataResponse
+        from backend.schemas.market_data import MarketDataToolResponse
         from backend.services.market_data_service import MarketDataService
 
         service = MarketDataService()
         service._cache_ttl_seconds = 1  # Very short TTL
 
         # Pre-populate cache with old data
-        cached_response = MarketDataResponse(
+        cached_response = MarketDataToolResponse(
             ticker="TCS.NS",
             company_name="Old Name",
             current_price=1000.0,
@@ -211,7 +211,7 @@ class TestMarketDataServiceLogic:
 
         # Mock the internal fetch
         with patch.object(service, "_fetch_yfinance_data") as mock_fetch:
-            mock_fetch.return_value = MarketDataResponse(
+            mock_fetch.return_value = MarketDataToolResponse(
                 ticker="TCS.NS",
                 company_name="New Name",
                 current_price=3500.0,

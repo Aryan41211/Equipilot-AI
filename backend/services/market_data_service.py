@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 
 import yfinance as yf
 
-from backend.schemas.market_data_schema import MarketDataResponse
+from backend.schemas.market_data import MarketDataToolResponse
 from backend.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -47,12 +47,12 @@ class MarketDataService:
     """Service for fetching stock market data from yfinance."""
 
     def __init__(self):
-        self._cache: dict[str, MarketDataResponse] = {}
+        self._cache: dict[str, MarketDataToolResponse] = {}
         self._cache_ttl_seconds = 300
         self._max_retries = 3
         self._retry_delay_seconds = 1.0
 
-    async def get_stock_info(self, ticker: str) -> MarketDataResponse:
+    async def get_stock_info(self, ticker: str) -> MarketDataToolResponse:
         """
         Fetch stock information for a single ticker.
 
@@ -60,7 +60,7 @@ class MarketDataService:
             ticker: Stock ticker symbol (e.g., "RELIANCE.NS", "TCS.NS")
 
         Returns:
-            MarketDataResponse with stock information
+            MarketDataToolResponse with stock information
 
         Raises:
             InvalidTickerError: If ticker is invalid, empty, or not found
@@ -123,7 +123,7 @@ class MarketDataService:
             f"Failed to fetch data for {ticker} after {self._max_retries} attempts: {last_exception}"
         ) from last_exception
 
-    def _fetch_yfinance_data(self, ticker: str) -> MarketDataResponse:
+    def _fetch_yfinance_data(self, ticker: str) -> MarketDataToolResponse:
         """Fetch data from yfinance in a blocking manner with error handling."""
         try:
             yf_ticker = yf.Ticker(ticker)
@@ -165,7 +165,7 @@ class MarketDataService:
         # Use currentPrice or regularMarketPrice as fallback
         current_price = info.get("currentPrice") or info.get("regularMarketPrice")
 
-        return MarketDataResponse(
+        return MarketDataToolResponse(
             ticker=ticker,
             company_name=info.get("longName") or info.get("shortName") or None,
             current_price=current_price,
