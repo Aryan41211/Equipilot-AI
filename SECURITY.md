@@ -1,39 +1,26 @@
 # Security Policy
 
-## Supported versions
-We support security updates for:
-- The latest released version
-- The current development branch (main)
+## Supported Versions
 
-If you report a vulnerability that affects only older versions, we will still acknowledge it, but timelines for fixes may vary.
+| Version | Supported |
+|---------|-----------|
+| 0.1.0   | :white_check_mark: |
 
-## Reporting vulnerabilities
-Please report security vulnerabilities responsibly and privately.
+## Reporting a Vulnerability
 
-- Open a private security advisory if GitHub is available in your instance, **or**
-- Submit a report via the contact guidance in [`SUPPORT.md`](./SUPPORT.md).
+Please do not open public issues for security vulnerabilities. Email the maintainer with details including affected component, version, steps to reproduce, and potential impact. Allow up to 7 days for an initial response.
 
-## Responsible disclosure process
-When we receive a report, we will:
-1. **Acknowledge receipt** as soon as possible (typically within a few business days).
-2. **Triage and assess impact** (reproducibility, severity, affected components).
-3. **Coordinate a fix and release plan** with maintainers.
-4. **Publicly disclose** the details only after a patch is available, unless we determine an earlier disclosure is necessary to protect users.
+## Security Practices
 
-## Response expectations
-We aim to respond to reports with severity-based priorities:
-- **Critical/High**: Investigation started promptly; mitigation guidance or a fix may be released faster.
-- **Medium/Low**: Triaged in due course; fix may be scheduled for the next appropriate release.
+- **No committed secrets.** `.env` files are gitignored; `.env.example` provides the template.
+- **Rate limiting** via slowapi (100 requests/minute default).
+- **Security headers** — CSP, HSTS, XSS protection, Referrer-Policy via production middleware.
+- **Structured JSON logging** with request IDs.
+- **Pydantic settings** with environment validation; production mode enforcement.
+- **Input validation** via Pydantic schemas on all request/response models.
+- **Exception handlers** return generic error messages to clients; stack traces logged server-side.
+- **Multi-stage Docker build** behind Nginx reverse proxy.
 
-If we need clarification to reproduce the issue, we may request additional information from the reporter.
+## Scope
 
-## What to include in your report
-Please provide:
-- A clear description of the vulnerability
-- Steps to reproduce (or a minimal proof of concept)
-- Expected vs actual behavior
-- Impact analysis (what data/operations are affected)
-- Affected version(s) and environment details
-- Any relevant logs or screenshots (remove sensitive tokens/secrets)
-
-Thanks for helping keep EquiPilot AI safe.
+EquiPilot AI is an informational equity research assistant. It does not execute trades, provide investment advice, or generate trading signals. It fetches public market data (yfinance), news, and uses an LLM for synthesis. No user funds or brokerage credentials are handled.
